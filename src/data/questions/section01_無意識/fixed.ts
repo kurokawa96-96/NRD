@@ -1,6 +1,6 @@
 import type { Question } from "../types";
 // 配置先: src/data/questions/section01_無意識/fixed.ts （既存ファイルの上書き）
-// 旧Q1F001を削除した後の固定質問。
+// ※旧Q1F001「休日、ふと時間ができたら何をしていることが多いですか？」は削除。
 
 // 固定質問（分岐なし・全員に表示）
 export const fixedQuestions: Question[] = [
