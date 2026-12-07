@@ -1,5 +1,6 @@
 "use client";
 // 配置先: app/components/diagnosis/DiagnosisFlow.tsx （既存ファイルの上書き）
+// 内容: URL遷移方式の結果表示 ＋ triggerChoice の配列対応 ＋ 質問切替時の先頭スクロール
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -62,23 +63,28 @@ export function DiagnosisFlow() {
     [answerMap]
   );
 
+  // triggerChoice は string または string[] のどちらでも指定できる
+  // （配列の場合は、いずれか1つでも選ばれていれば表示する）。
   const visibleQuestions = useMemo(
-  () =>
-    questions.filter((q) => {
-      if (!q.active) return false;
-      if (!q.triggerChoice) return true;
-      const triggers = Array.isArray(q.triggerChoice)
-        ? q.triggerChoice
-        : [q.triggerChoice];
-      return triggers.some((id) => selectedChoiceIds.has(id));
-    }),
-  [selectedChoiceIds]
-);
+    () =>
+      questions.filter((q) => {
+        if (!q.active) return false;
+        if (!q.triggerChoice) return true;
+        const triggers = Array.isArray(q.triggerChoice)
+          ? q.triggerChoice
+          : [q.triggerChoice];
+        return triggers.some((id) => selectedChoiceIds.has(id));
+      }),
+    [selectedChoiceIds]
+  );
 
   const currentQuestion = visibleQuestions[currentIndex] ?? null;
-useEffect(() => {
-  window.scrollTo({ top: 0, behavior: "auto" });
-}, [currentIndex]);
+
+  // 質問が切り替わるたびに、画面の先頭へ戻す。
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [currentIndex]);
+
   const currentChoices = useMemo(
     () =>
       currentQuestion
