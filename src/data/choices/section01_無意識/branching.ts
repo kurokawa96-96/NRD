@@ -1,7 +1,5 @@
 import type { Choice } from "../types";
+// 配置先: src/data/choices/section01_無意識/branching.ts （既存ファイルの上書き）
+// ※旧C1B001A/B（Q1B001用）は、Q1B001削除に伴い削除。
 
-// Q1B001（分岐質問）「読書のジャンル」の選択肢
-export const branchingChoices: Choice[] = [
-  { id: "C1B001A", questionId: "Q1B001", label: "小説・物語", relation: { type_01: "C" }, active: true },
-  { id: "C1B001B", questionId: "Q1B001", label: "実用書・ビジネス書", relation: { type_02: "B" }, active: true },
-];
+export const branchingChoices: Choice[] = [];

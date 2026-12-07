@@ -1,0 +1,4 @@
+{
+    "npm.runSilent": true,
+    "npm.enableRunFromFolder": true
+}

@@ -6,6 +6,7 @@ interface TypeRecord {
   id: string;
   name: string;
   description: string;
+  content?: string;
   color: string;
 }
 

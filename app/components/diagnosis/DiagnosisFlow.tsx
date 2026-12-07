@@ -63,16 +63,22 @@ export function DiagnosisFlow() {
   );
 
   const visibleQuestions = useMemo(
-    () =>
-      questions.filter(
-        (q) =>
-          q.active && (!q.triggerChoice || selectedChoiceIds.has(q.triggerChoice))
-      ),
-    [selectedChoiceIds]
-  );
+  () =>
+    questions.filter((q) => {
+      if (!q.active) return false;
+      if (!q.triggerChoice) return true;
+      const triggers = Array.isArray(q.triggerChoice)
+        ? q.triggerChoice
+        : [q.triggerChoice];
+      return triggers.some((id) => selectedChoiceIds.has(id));
+    }),
+  [selectedChoiceIds]
+);
 
   const currentQuestion = visibleQuestions[currentIndex] ?? null;
-
+useEffect(() => {
+  window.scrollTo({ top: 0, behavior: "auto" });
+}, [currentIndex]);
   const currentChoices = useMemo(
     () =>
       currentQuestion
