@@ -1,4 +1,4 @@
-import type { Choice } from "../types";
+import type { Question } from "../types";
 // 配置先: src/data/choices/section03_人との関わり/fixed.ts （新規作成）
 
 // 固定質問（F1〜F7）の選択肢
