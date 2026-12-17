@@ -58,25 +58,43 @@ export function DiagnosisFlow() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
 
-  const selectedChoiceIds = useMemo(
-    () => new Set(Object.values(answerMap).flat()),
-    [answerMap]
-  );
-
-  // triggerChoice は string または string[] のどちらでも指定できる
-  // （配列の場合は、いずれか1つでも選ばれていれば表示する）。
-  const visibleQuestions = useMemo(
-    () =>
-      questions.filter((q) => {
-        if (!q.active) return false;
-        if (!q.triggerChoice) return true;
+  // Only answers to reachable questions can activate further branches.
+  const visibleQuestions = useMemo(() => {
+    const activeQuestions = questions.filter((q) => q.active);
+    const reachable = new Set(
+      activeQuestions.filter((q) => !q.triggerChoice).map((q) => q.id)
+    );
+    let changed = true;
+    while (changed) {
+      changed = false;
+      const selected = new Set(
+        choices.filter((c) =>
+          c.active && reachable.has(c.questionId) &&
+          (answerMap[c.questionId] ?? []).includes(c.id)
+        ).map((c) => c.id)
+      );
+      for (const q of activeQuestions) {
+        if (reachable.has(q.id) || !q.triggerChoice) continue;
         const triggers = Array.isArray(q.triggerChoice)
-          ? q.triggerChoice
-          : [q.triggerChoice];
-        return triggers.some((id) => selectedChoiceIds.has(id));
-      }),
-    [selectedChoiceIds]
-  );
+          ? q.triggerChoice : [q.triggerChoice];
+        if (triggers.some((id) => selected.has(id))) {
+          reachable.add(q.id);
+          changed = true;
+        }
+      }
+    }
+    return activeQuestions.filter((q) => reachable.has(q.id));
+  }, [answerMap]);
+
+  // Discard answers when their branch is no longer reachable.
+  useEffect(() => {
+    const visibleIds = new Set(visibleQuestions.map((q) => q.id));
+    setAnswerMap((prev) => {
+      const entries = Object.entries(prev);
+      const kept = entries.filter(([id]) => visibleIds.has(id));
+      return kept.length === entries.length ? prev : Object.fromEntries(kept);
+    });
+  }, [visibleQuestions]);
 
   const currentQuestion = visibleQuestions[currentIndex] ?? null;
 
@@ -115,9 +133,10 @@ export function DiagnosisFlow() {
   useEffect(() => {
     if (!isFinished) return;
 
-    const answers: UserAnswer[] = Object.entries(answerMap).map(
-      ([questionId, choiceIds]) => ({ questionId, choiceIds })
-    );
+    const visibleIds = new Set(visibleQuestions.map((q) => q.id));
+    const answers: UserAnswer[] = Object.entries(answerMap)
+      .filter(([questionId]) => visibleIds.has(questionId))
+      .map(([questionId, choiceIds]) => ({ questionId, choiceIds }));
     const scores = calculateScores(answers);
     const result = analyzeResult(scores);
 
