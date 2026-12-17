@@ -41,3 +41,7 @@ if (new Set(pairs.map(p => p.id)).size !== pairs.length) throw new Error("Duplic
 export function getCompatibility(id: string) {
   return pairs.find(p => p.id === id);
 }
+
+export function listCompatibility(): readonly CompatibilityPair[] {
+  return pairs;
+}
