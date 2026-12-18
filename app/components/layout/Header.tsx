@@ -10,7 +10,7 @@ const navItems = [
   { href: "/types", label: "7タイプ" },
   { href: "/compatibility", label: "相性" },
   { href: "/applications", label: "活用例" },
-  { href: "/papers", label: "論文" },
+  { href: "/research", label: "研究資料室" },
   { href: "/blog", label: "ブログ" },
 ];
 
@@ -55,12 +55,12 @@ export default function Header() {
         </Link>
 
         <div className="flex items-center gap-4">
-          <nav className="hidden md:flex items-center gap-6">
+          <nav className="hidden md:flex items-center gap-4 lg:gap-6">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`font-body text-[12.5px] tracking-[0.02em] transition-colors ${
+                className={`font-body text-[12.5px] tracking-[0.02em] whitespace-nowrap transition-colors ${
                   isActive(item.href)
                     ? "font-semibold text-navy"
                     : "font-normal text-ink-secondary hover:text-navy"

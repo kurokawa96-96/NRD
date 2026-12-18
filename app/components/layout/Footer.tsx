@@ -7,7 +7,7 @@ const footerLinks = [
   { href: "/diagnosis", label: "診断" },
   { href: "/compatibility", label: "相性" },
   { href: "/applications", label: "活用例" },
-  { href: "/papers", label: "論文" },
+  { href: "/research", label: "研究資料室" },
   { href: "/blog", label: "ブログ" },
 ];
 
